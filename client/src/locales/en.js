@@ -3,6 +3,7 @@ export default {
   nav: {
     overview: 'Overview',
     inventory: 'Inventory',
+    restocking: 'Restocking',
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
@@ -106,12 +107,15 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    leadTime: 'Lead Time',
+    days: 'days',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -127,6 +131,40 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and submit a restock order for items below their reorder point.',
+    filterNote: 'Scoped by the Warehouse and Category filters above. Time Period and Order Status filters do not apply.',
+    stats: {
+      belowReorder: 'Items Below Reorder Point',
+      budget: 'Budget',
+      selectedTotal: 'Selected Total'
+    },
+    budget: {
+      title: 'Available Budget',
+      label: 'Budget'
+    },
+    recommendations: 'Recommended Items',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      name: 'Item',
+      category: 'Category',
+      onHand: 'On Hand',
+      reorderPoint: 'Reorder Pt',
+      recommendQty: 'Rec Qty',
+      unitCost: 'Unit Cost',
+      subtotal: 'Subtotal',
+      urgency: 'Urgency'
+    },
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    submitted: 'Order submitted. View it in the Orders tab.',
+    overBudget: 'Selected total exceeds budget.',
+    empty: 'All inventory is above its reorder point. Nothing to restock.'
   },
 
   // Finance/Spending
@@ -204,6 +242,7 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'

@@ -33,6 +33,11 @@ export const api = {
     return response.data
   },
 
+  async submitRestockOrder(payload) {
+    const response = await axios.post(`${API_BASE_URL}/orders/submit`, payload)
+    return response.data
+  },
+
   async getDemandForecasts() {
     const response = await axios.get(`${API_BASE_URL}/demand`)
     return response.data

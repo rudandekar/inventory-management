@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -13,6 +14,18 @@ QUARTER_MAP = {
     'Q3-2025': ['2025-07', '2025-08', '2025-09'],
     'Q4-2025': ['2025-10', '2025-11', '2025-12']
 }
+
+# Per-category restock lead time in days. Demo values: no supplier data exists
+# in the codebase, so these are hardcoded to produce plausible expected_delivery
+# dates for submitted restock orders.
+LEAD_TIMES_BY_CATEGORY = {
+    'Sensors': 7,
+    'Circuit Boards': 14,
+    'Actuators': 10,
+    'Controllers': 12,
+    'Power Supplies': 9,
+}
+DEFAULT_LEAD_TIME_DAYS = 10
 
 def filter_by_month(items: list, month: Optional[str]) -> list:
     """Filter items by month/quarter based on order_date field"""
@@ -120,6 +133,16 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class RestockItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_price: float
+
+class RestockOrderRequest(BaseModel):
+    items: List[RestockItem]
+    budget: float
+
 # API endpoints
 @app.get("/")
 def root():
@@ -160,6 +183,47 @@ def get_order(order_id: str):
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
+
+@app.post("/api/orders/submit", response_model=Order)
+def submit_restock_order(req: RestockOrderRequest):
+    """Submit an internal restock order. Appended to in-memory orders list;
+    lost on server restart (matches existing demo persistence)."""
+    if not req.items:
+        raise HTTPException(status_code=400, detail="At least one item required")
+
+    total_value = round(sum(i.quantity * i.unit_price for i in req.items), 2)
+    if total_value > req.budget:
+        raise HTTPException(status_code=400, detail="Order exceeds budget")
+
+    # Use the slowest item's lead time so expected_delivery reflects when the
+    # full order is usable, not just the first item.
+    item_skus = {i.sku for i in req.items}
+    categories = {it['category'] for it in inventory_items if it['sku'] in item_skus}
+    lead_days = max(
+        (LEAD_TIMES_BY_CATEGORY.get(c, DEFAULT_LEAD_TIME_DAYS) for c in categories),
+        default=DEFAULT_LEAD_TIME_DAYS,
+    )
+
+    now = datetime.now()
+    new_id = str(max((int(o['id']) for o in orders if str(o['id']).isdigit()), default=0) + 1)
+    order_number = f"ORD-RESTOCK-{now.strftime('%Y%m%d')}-{new_id.zfill(4)}"
+    expected = now + timedelta(days=lead_days)
+
+    new_order = {
+        "id": new_id,
+        "order_number": order_number,
+        "customer": "Internal Restock",
+        "items": [i.model_dump() for i in req.items],
+        "status": "Submitted",
+        "order_date": now.isoformat(timespec='seconds'),
+        "expected_delivery": expected.isoformat(timespec='seconds'),
+        "total_value": total_value,
+        "actual_delivery": None,
+        "warehouse": None,
+        "category": None,
+    }
+    orders.append(new_order)
+    return new_order
 
 @app.get("/api/demand", response_model=List[DemandForecast])
 def get_demand_forecasts():

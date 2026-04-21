@@ -3,6 +3,7 @@ export default {
   nav: {
     overview: '概要',
     inventory: '在庫',
+    restocking: '補充',
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
@@ -106,12 +107,15 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '提出済み注文',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    leadTime: 'リードタイム',
+    days: '日',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -127,6 +131,40 @@ export default {
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '予算を設定し、再発注点を下回る在庫の補充注文を提出します。',
+    filterNote: '上部の倉庫とカテゴリフィルターが適用されます。期間と注文ステータスのフィルターは適用されません。',
+    stats: {
+      belowReorder: '再発注点を下回る品目',
+      budget: '予算',
+      selectedTotal: '選択中の合計'
+    },
+    budget: {
+      title: '利用可能予算',
+      label: '予算'
+    },
+    recommendations: '推奨品目',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      name: '品目',
+      category: 'カテゴリ',
+      onHand: '在庫数',
+      reorderPoint: '再発注点',
+      recommendQty: '推奨数量',
+      unitCost: '単価',
+      subtotal: '小計',
+      urgency: '緊急度'
+    },
+    placeOrder: '注文を提出',
+    placing: '提出中...',
+    submitted: '注文を提出しました。注文タブで確認できます。',
+    overBudget: '選択中の合計が予算を超過しています。',
+    empty: 'すべての在庫が再発注点を上回っています。補充対象はありません。'
   },
 
   // Finance/Spending
@@ -204,6 +242,7 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '提出済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
